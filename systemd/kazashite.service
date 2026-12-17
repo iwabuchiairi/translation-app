@@ -1,0 +1,22 @@
+# ユーザーのサービスとして動かす（Bluetooth スピーカーは、ユーザーの PipeWire 経由で鳴らすため）
+#   mkdir -p ~/.config/systemd/user && cp systemd/kazashite.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now kazashite
+#   sudo loginctl enable-linger $USER   # ログインしていなくても起動させる
+[Unit]
+Description=Kazashite dictionary (phase 1: image recognition, offline)
+After=pipewire.service wireplumber.service
+
+[Service]
+WorkingDirectory=%h/kazashite
+ExecStart=%h/kazashite/.venv/bin/python -m app.main
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=3
+
+# フェーズ4で足す：WatchdogSec と、アプリからの生存通知
+# フェーズ5で足す：IPAddressDeny=any / IPAddressAllow=localhost 192.168.0.0/16
+#   ※ ユーザーのサービスでは IP の制限が効かない場合がある（要確認）。
+#     効かなければ、Web 画面と判定をシステムのサービスに分け、音だけユーザー側に残す構成を検討する。
+
+[Install]
+WantedBy=default.target

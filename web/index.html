@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>かざして学ぶ辞書</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>かざして学ぶ辞書 <span class="phase">フェーズ1：画像識別</span></h1>
+  <div id="net" class="net" title="このアプリの Python からの、ローカル以外への通信の試み">
+    <span class="dot"></span><span id="net-text">通信の確認中…</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="camera">
+    <div class="viewport" id="viewport">
+      <img id="live" src="/stream.mjpg" alt="カメラの映像">
+      <img id="snap" alt="判定した写真" hidden>
+      <div class="roi" id="roi"><span>ここにかざす</span></div>
+      <div class="badge" id="frozen-badge" hidden>止めています</div>
+    </div>
+    <div class="actions">
+      <button id="btn-identify" class="primary">これは何？<kbd>Space</kbd></button>
+      <button id="btn-speak">もう一度読む</button>
+      <button id="btn-resume" hidden>ライブに戻る</button>
+    </div>
+  </section>
+
+  <section class="answer" aria-live="polite">
+    <div class="card" id="card" data-status="none">
+      <div class="label" id="state-label">待っています</div>
+      <div class="ja" id="ja">—</div>
+      <div class="en" id="en"></div>
+      <div class="detail" id="detail"></div>
+      <div class="meter" title="確信度">
+        <div class="fill" id="fill"></div>
+        <div class="mark" id="mark" title="これ未満は「わからない」"></div>
+      </div>
+      <div class="score" id="score"></div>
+    </div>
+
+    <h2>ほかの候補</h2>
+    <ol class="cands" id="cands"></ol>
+
+    <h2>設定</h2>
+    <div class="opts">
+      <label class="switch"><input type="checkbox" id="opt-auto"> 自動で読み上げる</label>
+      <label class="switch"><input type="checkbox" id="opt-group"> まとめた語で答える（チワワ → 犬）</label>
+      <label class="range">「わからない」の境目 <output id="th-out"></output>
+        <input type="range" id="opt-th" min="0.05" max="0.9" step="0.05">
+      </label>
+    </div>
+  </section>
+</main>
+
+<footer class="status">
+  <div><b>判定</b> <span id="m-infer">—</span></div>
+  <div><b>温度</b> <span id="m-temp">—</span></div>
+  <div><b>メモリ</b> <span id="m-mem">—</span></div>
+  <div><b>読み上げ</b> <span id="m-speech">—</span></div>
+  <div><b>カメラ</b> <span id="m-cam">—</span></div>
+  <div><b>モデル</b> <span id="m-model">—</span></div>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

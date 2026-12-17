@@ -1,0 +1,69 @@
+# かざして学ぶ辞書 フェーズ1（画像識別）の設定
+# パスは、このファイルのあるフォルダからの相対パス。
+
+[camera]
+# picamera2 : Camera Module 3（ラズパイ本番）
+# opencv    : USBカメラ（PCでの開発用）
+# files     : samples/ の画像を順に流す（カメラなしで画面と機能を試す用）
+source = "picamera2"
+width = 1280
+height = 720
+fps = 15
+opencv_device = 0
+files_dir = "samples"
+files_interval_s = 4.0
+# Camera Module 3 のオートフォーカス。continuous（常に合わせる）/ auto（判定のたびに合わせる）/ manual
+af_mode = "continuous"
+
+[classifier]
+# 準備の時に tools/prepare_assets.py で入れたモデルだけを使う（自動ダウンロードはしない）
+model = "assets/models/efficientnet_lite0.tflite"
+labels = "assets/labels/labels_ja.csv"
+# 画面中央の枠（短い辺に対する割合）の中だけを判定する
+roi = 0.6
+# これ未満の確信度は「わからない」
+threshold = 0.35
+top_k = 3
+# 連続判定の間隔（ミリ秒）
+interval_ms = 300
+# true にすると、犬の品種などを「犬」のようなまとめた語で答える（学習向き）
+use_group = true
+
+[speech]
+enabled = true
+# 同じ答えが続いたら自動で読み上げる
+auto_speak = true
+# 何回続けて同じ答えなら「かざした」とみなすか（interval_ms × この回数 ≒ 待ち時間）
+stable_count = 4
+# 同じ語を自動で読み上げ直すまでの最短間隔（秒）
+repeat_after_s = 8.0
+# 日本語：Open JTalk（apt で入れる）
+open_jtalk = "/usr/bin/open_jtalk"
+open_jtalk_dic = "/var/lib/mecab/dic/open-jtalk/naist-jdic"
+open_jtalk_voice = "/usr/share/hts-voice/nitech-jp-atr503-m001/nitech_jp_atr503_m001.htsvoice"
+# 英語：Piper（音声モデルは準備の時に入れる）
+piper_voice = "assets/voices/en_US-lessac-medium.onnx"
+# 再生コマンド。Bluetooth スピーカーを PipeWire で使うなら pw-play が確実。
+# ALSA だけの環境なら ["aplay", "-q"]
+player = ["pw-play"]
+cache_dir = "cache/tts"
+
+[server]
+host = "0.0.0.0"
+port = 8080
+# この範囲からの接続だけ受け付ける（層1：公開範囲）。家庭内LANに合わせて変える。
+allow = ["127.0.0.1/32", "::1/128", "192.168.0.0/16"]
+
+[offline]
+# 起動時にモデル等のハッシュを照合する（準備の時に作った記録と違えば起動しない）
+manifest = "assets/manifest.sha256"
+verify = true
+# アプリ内の通信の試みの扱い。log：記録だけ（棚卸し）/ block：記録して止める
+socket_policy = "log"
+# 記録だけのとき、ローカル以外への接続の試みを書き出すファイル
+egress_log = "logs/egress_attempts.jsonl"
+
+[metrics]
+# 測定値を定期的に書き出す（知見の測定表用）
+csv = "logs/metrics.csv"
+interval_s = 10

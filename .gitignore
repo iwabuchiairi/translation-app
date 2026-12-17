@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+wheels/
+
+# 実行時にできるもの
+cache/
+logs/*
+!logs/.gitkeep
+
+# 準備の時に tools/prepare_assets.py が入れる・作るもの（大きい／配布条件があるため載せない）
+assets/models/
+assets/voices/
+assets/wordnet/
+assets/labels/
+assets/manifest.sha256
+assets/SOURCES.tsv
+*.part
+*.bad

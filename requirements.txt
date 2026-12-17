@@ -1,0 +1,5 @@
+# 版を固定する（準備の時と実行時で同じものを使うため）
+# opencv・numpy・picamera2 は apt の python3-opencv / python3-numpy / python3-picamera2 を使う。
+# venv は --system-site-packages で作ること（README 参照）。
+mediapipe==1.4.0
+piper-tts==1.9.2
